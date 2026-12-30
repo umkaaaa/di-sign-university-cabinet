@@ -16,6 +16,7 @@ jobs:
         run: |
           mkdir site
           tar -xJf ghsite-v6.tar.xz -C site
+          find site -type f -name '*.html' -exec sed -i 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' {} +
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
