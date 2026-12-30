@@ -15,7 +15,7 @@ jobs:
       - name: Extract site
         run: |
           mkdir site
-          tar -xJf ghsite-v8-lite.tar.xz -C site
+          tar -xJf ghsite-v9-lite.tar.xz -C site
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -25,3 +25,4 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
