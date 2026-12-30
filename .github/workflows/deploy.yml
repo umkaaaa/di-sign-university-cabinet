@@ -1,5 +1,4 @@
 name: Deploy Di Sign University
-# rerun after Pages enablement
 
 on:
   push:
@@ -29,3 +28,5 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+# rerun after Pages enablement
