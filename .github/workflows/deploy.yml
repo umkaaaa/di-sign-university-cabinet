@@ -16,7 +16,7 @@ jobs:
         run: |
           mkdir site
           tar -xJf ghsite-v6.tar.xz -C site
-          find site -type f -name '*.html' -exec sed -i 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' {} +
+          find site -type f -name '*.html' -exec sed -i -e 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' -e 's#lesson.js?v=9#lesson.js?v=10#g' {} +
           python3 - <<'PY'
           from pathlib import Path
           path = Path('site/lesson.js')
