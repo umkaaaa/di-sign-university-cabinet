@@ -16,12 +16,14 @@ jobs:
         run: |
           mkdir site
           tar -xJf ghsite-v6.tar.xz -C site
-          find site -type f -name '*.html' -exec sed -i -e 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' -e 's#lesson.js?v=9#lesson.js?v=10#g' {} +
+          find site -type f -name '*.html' -exec sed -i -e 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' -e 's#lesson.js?v=9#lesson.js?v=11#g' {} +
+          sed -i 's#max-width:1440px#max-width:none#g' site/full-frame.css site/lesson.css
           python3 - <<'PY'
           from pathlib import Path
           path = Path('site/lesson.js')
           text = path.read_text()
-          path.write_text(text.replace('/lesson/?section=', '/di-sign-university-cabinet/lesson/?section='))
+          text = text.replace("window.history.replaceState({}, '', `/lesson/?section=${state}`);", "window.history.replaceState({}, '', `${window.location.pathname}?section=${state}`);")
+          path.write_text(text)
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -32,4 +34,3 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
-# pages artifact refresh
