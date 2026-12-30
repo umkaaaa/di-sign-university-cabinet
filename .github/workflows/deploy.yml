@@ -1,4 +1,5 @@
 name: Deploy Di Sign University
+# rerun after Pages enablement
 
 on:
   push:
