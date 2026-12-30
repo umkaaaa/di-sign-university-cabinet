@@ -16,14 +16,26 @@ jobs:
         run: |
           mkdir site
           tar -xJf ghsite-v6.tar.xz -C site
-          find site -type f -name '*.html' -exec sed -i -e 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' -e 's#lesson.js?v=9#lesson.js?v=11#g' {} +
-          sed -i 's#max-width:1440px#max-width:none#g' site/full-frame.css site/lesson.css
+          find site -type f -name '*.html' -exec sed -i -e 's#<base href="di-sign-university-cabinet/"#<base href="/di-sign-university-cabinet/"#g' -e 's#lesson.js?v=9#lesson.js?v=13#g' {} +
           python3 - <<'PY'
           from pathlib import Path
-          path = Path('site/lesson.js')
-          text = path.read_text()
-          text = text.replace("window.history.replaceState({}, '', `/lesson/?section=${state}`);", "window.history.replaceState({}, '', `${window.location.pathname}?section=${state}`);")
-          path.write_text(text)
+          root = Path('site')
+          for name in ['index.html', 'homework/index.html']:
+              path = root / name
+              html = path.read_text()
+              html = html.replace('<button class="full-hit full-frame__dog', '<button class="full-hit page-day" data-action="day" type="button" aria-label="Выбрать дневной режим"></button><button class="full-hit full-frame__dog', 1)
+              html = html.replace('href="#chest" aria-label="Открыть шкатулку"', 'href="#chest" data-action="chest" aria-label="Открыть шкатулку"')
+              html = html.replace('<p class="full-frame__status"', '<span id="chest" style="position:absolute;left:0;top:78%;width:1px;height:1px" aria-hidden="true"></span><p class="full-frame__status"')
+              path.write_text(html)
+          css = root / 'full-frame.css'
+          css_text = css.read_text()
+          css_text = css_text.replace('max-width:1440px', 'max-width:none')
+          css_text += '\n.page-nav-home{left:7.7%;top:1.55%;width:11.5%;height:1.7%}.page-nav-study{left:40.1%;top:1.65%;width:4.7%;height:1.55%}.page-nav-homework{left:45.1%;top:1.65%;width:4.9%;height:1.55%}.page-nav-materials{left:50.4%;top:1.65%;width:6.1%;height:1.55%}.page-nav-profile{left:57.1%;top:1.65%;width:5.2%;height:1.55%}.page-shop{right:7.8%;top:1.55%;width:6.5%;height:1.7%}.page-day{left:64.5%;top:6.6%;width:5.7%;height:2%}.home-page-dog{left:27.3%;top:10.4%;width:16%;height:13.6%}.home-page-flip{left:70.8%;top:6.6%;width:9%;height:2%}.home-page-sleep{left:79.2%;top:6.6%;width:5.7%;height:2%}.home-page-continue{left:64.5%;top:19%;width:9.5%;height:2.4%}.home-page-chest{left:74%;top:19%;width:12.5%;height:2.4%}.homework-page-dog{left:28%;top:11.8%;width:16%;height:12%}.homework-page-flip{left:70.8%;top:8%;width:9%;height:2%}.homework-page-sleep{left:79.2%;top:8%;width:5.7%;height:2%}.homework-card-todo{left:7%;top:52%;width:27%;height:37%}.homework-card-review{left:36%;top:52%;width:27%;height:37%}.homework-card-done{left:66%;top:52%;width:27%;height:37%}\n'
+          css.write_text(css_text)
+          lesson_css = root / 'lesson.css'
+          lesson_text = lesson_css.read_text()
+          lesson_css.write_text(lesson_text.replace('max-width:1440px', 'max-width:none'))
+          (root / 'full-frame.js').write_text("(() => {\n  const root = document.querySelector(\".full-frame\");\n  const dog = root?.querySelector(\".full-frame__dog\");\n  const status = root?.querySelector(\"[data-page-status]\");\n  const setStatus = (message) => { if (status) status.textContent = message; };\n  const run = (name, message) => { if (!dog) return; dog.classList.remove(\"is-bouncing\", \"is-flipping\", \"is-sleeping\"); void dog.offsetWidth; dog.classList.add(name); setStatus(message); dog.addEventListener(\"animationend\", () => dog.classList.remove(name), { once: true }); };\n  const actions = { pet: [\"is-bouncing\", \"такса подпрыгнула\"], flip: [\"is-flipping\", \"такса делает сальто\"], sleep: [\"is-sleeping\", \"такса уснула\"] };\n  Object.entries(actions).forEach(([action, values]) => root?.querySelector(\"[data-action=\\\"\" + action + \"\\\"]\")?.addEventListener(\"click\", () => run(values[0], values[1])));\n  root?.querySelector(\"[data-action=\\\"day\\\"]\")?.addEventListener(\"click\", () => setStatus(\"дневной режим выбран\"));\n  root?.querySelector(\"[data-action=\\\"chest\\\"]\")?.addEventListener(\"click\", (event) => { event.preventDefault(); root.querySelector(\"#chest\")?.scrollIntoView({ behavior: \"smooth\", block: \"center\" }); setStatus(\"шкатулка дня открыта\"); });\n  root?.querySelectorAll(\"[data-card-state]\").forEach((card) => card.addEventListener(\"click\", () => setStatus(\"открыто состояние: \" + card.dataset.cardState)));\n})();")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
